@@ -1,7 +1,7 @@
-﻿FECHA Y HORA,ID CLIENTE,CLIENTE,SUCURSAL,CATEGORÍA DE EVALUACIÓN,Tipo de Proyecto,NOMBRE,Ubicación,Planificación - Estado,Planificación - Horas,Recopilación de Datos - Estado,Recopilación de Datos - Horas,Generación de informe - Estado,Generación de informe - Horas,Q PLANTEADO,ID PRUEBA,LINK ACCESO,FY,Horas Totales
+FECHA Y HORA,ID CLIENTE,CLIENTE,SUCURSAL,CATEGORÍA DE EVALUACIÓN,Tipo de Proyecto,NOMBRE,Ubicación,Planificación - Estado,Planificación - Horas,Recopilación de Datos - Estado,Recopilación de Datos - Horas,Generación de informe - Estado,Generación de informe - Horas,Q PLANTEADO,ID PRUEBA,LINK ACCESO,FY,Horas Totales
 2025-12-22 09:32:33,425653,ADJ SRL,Sinsacate,Granos,Cosechadora - S7,Ag. Demo - S7 Automation,SmartFarm 2026,Completado,0.5,Completado,8.0,Completado,0.5,Q2,17762.0,https://agronomyanalyzer.deere.com/trials/4111/locations/17762/reports/ac41f0d0-e894-4623-b9b9-c73e85925cfd,26,9.0
 2025-12-22 12:34:25,324409,De Giorgio SA,Sinsacate,Granos,Cosechadora - S7,Ag. Demo - S7 Automation,SmartFarm 2026,Completado,2.0,Completado,6.0,Completado,1.0,Q2,18265.0,https://agronomyanalyzer.deere.com/trials/4111/locations/18265/reports/05477011-b93d-4885-a519-f370854b8f15,26,9.0
-2025-12-22 13:39:56,408834,DEFRANCISCO BUTELER MARCELO,Sinsacate,Granos,Grain Sensing,S7 - Grain Sensing,SmartFarm 2026,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
+2025-12-22 13:39:56,408834,DEFRANCISCO BUTELER MARCELO,Sinsacate,Granos,Grain Sensing,S7 - Grain Sensing,SmartFarm 2026,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q4,nan,nan,27,0.0
 2025-12-22 19:23:47,308408,H&H OUTFITTERS SA,Córdoba,Granos,Sembradora PLA,Sembradora PLA STP G,SmartFarm 2026,Completado,1.5,Completado,4.0,Completado,0.5,Q2,16516.0,https://agronomyanalyzer.deere.com/trials/3050/locations/16516/reports/54897ec7-a029-40de-b152-849c33339965,26,6.0
 2026-01-28 13:13:12,425003,Silajes Sacanta,Arroyito,Ganadería,Picadora,Demostración SPFH 8000,SmartFarm 2026,Completado,2.0,Completado,4.0,Completado,4.0,Q3,16819.0,https://agronomyanalyzer.deere.com/trials/3266/locations/16819/reports/5f322ef4-9eeb-4caa-a284-41e0a3aeb2b1,26,10.0
 2026-01-29 17:15:38,369276,LUCAS DOMINGUEZ,Sinsacate,Granos,Cosechadora - S7,Ag. Demo - S7 Automation,SmartFarm 2026,Completado,1.0,Completado,2.0,Completado,1.5,Q2,18228.0,https://agronomyanalyzer.deere.com/trials/4111/locations/18228/reports/48da651a-3988-4967-967d-6988b1070c3b,26,4.5
@@ -67,7 +67,7 @@
 ,567568,MIRETTI JORGE ALBERTO,Pilar,Autotrac,Autotrac,Autotrac - Pasada Contorno,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
 ,499663,LA TAJADA,Córdoba,Guiado Avanzado,Guiado Avanzado,ATTA,Córdoba,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
 ,277819,CAMPETELLA ,Córdoba,PLA,PLA,Compensación / Velocidad / Control Secciones,Córdoba,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
-09/12/2026 18:38:17,554758,MARCELO REY ,Santa Rosa,S700,S700,Combine Advisor,Santa Rosa,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,
-09/12/2026 18:39:51,591400,REY LIVIO OSMAR,Santa Rosa,Guiado Avanzado,Guiado Avanzado,ATTA o Autopath Contornos,Santa Rosa,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,
-09/12/2026 18:42:40,479802,JENSEN CARLOS DARIO,Santa Rosa,S700,S700,Combine Advisor,Santa Rosa,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,
-09/12/2026 18:44:46,395405,TOLOSA JORGE ALBERTO,Santa Rosa,PLA,PLA,Velocidad / Corte por Sección,Santa Rosa,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,
+,554758,MARCELO REY ,Santa Rosa,S700,S700,Combine Advisor,Santa Rosa,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
+,591400,REY LIVIO OSMAR,Santa Rosa,Guiado Avanzado,Guiado Avanzado,ATTA o Autopath Contornos,Santa Rosa,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
+,479802,JENSEN CARLOS DARIO,Santa Rosa,S700,S700,Combine Advisor,Santa Rosa,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
+,395405,TOLOSA JORGE ALBERTO,Santa Rosa,PLA,PLA,Velocidad / Corte por Sección,Santa Rosa,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
