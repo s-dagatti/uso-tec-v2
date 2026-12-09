@@ -1,4 +1,4 @@
-﻿FECHA Y HORA,ID CLIENTE,CLIENTE,SUCURSAL,CATEGORÍA DE EVALUACIÓN,Tipo de Proyecto,NOMBRE,Ubicación,Planificación - Estado,Planificación - Horas,Recopilación de Datos - Estado,Recopilación de Datos - Horas,Generación de informe - Estado,Generación de informe - Horas,Q PLANTEADO,ID PRUEBA,LINK ACCESO,FY,Horas Totales
+FECHA Y HORA,ID CLIENTE,CLIENTE,SUCURSAL,CATEGORÍA DE EVALUACIÓN,Tipo de Proyecto,NOMBRE,Ubicación,Planificación - Estado,Planificación - Horas,Recopilación de Datos - Estado,Recopilación de Datos - Horas,Generación de informe - Estado,Generación de informe - Horas,Q PLANTEADO,ID PRUEBA,LINK ACCESO,FY,Horas Totales
 2025-12-22 09:32:33,425653,ADJ SRL,Sinsacate,Granos,Cosechadora - S7,Ag. Demo - S7 Automation,SmartFarm 2026,Completado,0.5,Completado,8.0,Completado,0.5,Q2,17762.0,https://agronomyanalyzer.deere.com/trials/4111/locations/17762/reports/ac41f0d0-e894-4623-b9b9-c73e85925cfd,26,9.0
 2025-12-22 12:34:25,324409,De Giorgio SA,Sinsacate,Granos,Cosechadora - S7,Ag. Demo - S7 Automation,SmartFarm 2026,Completado,2.0,Completado,6.0,Completado,1.0,Q2,18265.0,https://agronomyanalyzer.deere.com/trials/4111/locations/18265/reports/05477011-b93d-4885-a519-f370854b8f15,26,9.0
 2025-12-22 13:39:56,408834,DEFRANCISCO BUTELER MARCELO,Sinsacate,Granos,Grain Sensing,S7 - Grain Sensing,SmartFarm 2026,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
@@ -45,7 +45,7 @@
 2026-06-11 11:13:00,444715,MARINOZZI LUCAS MARTIN,Córdoba,Granos,Sembradora PLA,PLA STP,Córdoba,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
 2026-06-11 11:13:00,3487841,FONDOMONTE,Córdoba,Cultivos de Alto Valor,Pulve 440R,See & Spray,Córdoba,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
 2026-06-11 11:13:00,579120,TRANSPORTE EL AGUILA SA,Sinsacate,Granos,Pulve M4000,ExactApply,Sinsacate,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
-,450652,PAGAN HNOS,Pilar,Granos,Guiado Avanzado,Autopath,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
+,450652,PAGAN HNOS,Pilar,Granos,Guiado Avanzado,Autopath,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q4,nan,nan,27,0.0
 ,410201,AGROPECUARIA LAS MARÍAS SA,Sinsacate,Granos,Sembradora JD,DB40,Sinsacate,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q4,,,27,0.0
 ,358686,ARGAN SA,Córdoba,Guiado Avanzado,Guiado Avanzado,Machine Sync,Córdoba,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
 ,566764,GGYDROSSIANOSS,Pilar,Ag. Demo - M4000,Pulve M4000,Ag. Demo - M4000 PWM vs Convencional,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
@@ -61,6 +61,6 @@
 ,283803,EL CRICHO S.R.L,Arroyito,S700,Combine Advisor,Combine Advisor,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
 ,5768115,PANERO DANIEL,Arroyito,Guiado Avanzado,Guiado Avanzado,ATTA,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
 ,571844,PIVETTA ABEL GUSTAVO,Pilar,Guiado Avanzado,Guiado Avanzado,ATTA o Autopath Contornos,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
-09/12/2026 15:20:46,450932,SE Y CE SAS,Pilar,Guiado Avanzado,Guiado Avanzado,ATTA o AutoPath contornos,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,
-09/12/2026 15:25:40,495505,MASSA JOSE MARIA,Pilar,Autotrac,Autotrac,Pasada Contorno + Limite Autonomía,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,
-09/12/2026 15:33:53,566049,CARREGGIO ELIO ALEJANDRO,Pilar,PLA,PLA,Compensación de Curvas,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,
+,450932,SE Y CE SAS,Pilar,Guiado Avanzado,Guiado Avanzado,ATTA o AutoPath contornos,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
+,495505,MASSA JOSE MARIA,Pilar,Autotrac,Autotrac,Pasada Contorno + Limite Autonomía,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
+,566049,CARREGGIO ELIO ALEJANDRO,Pilar,PLA,PLA,Compensación de Curvas,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
