@@ -1,4 +1,4 @@
-﻿FECHA Y HORA,ID CLIENTE,CLIENTE,SUCURSAL,CATEGORÍA DE EVALUACIÓN,Tipo de Proyecto,NOMBRE,Ubicación,Planificación - Estado,Planificación - Horas,Recopilación de Datos - Estado,Recopilación de Datos - Horas,Generación de informe - Estado,Generación de informe - Horas,Q PLANTEADO,ID PRUEBA,LINK ACCESO,FY,Horas Totales
+FECHA Y HORA,ID CLIENTE,CLIENTE,SUCURSAL,CATEGORÍA DE EVALUACIÓN,Tipo de Proyecto,NOMBRE,Ubicación,Planificación - Estado,Planificación - Horas,Recopilación de Datos - Estado,Recopilación de Datos - Horas,Generación de informe - Estado,Generación de informe - Horas,Q PLANTEADO,ID PRUEBA,LINK ACCESO,FY,Horas Totales
 2025-12-22 09:32:33,425653,ADJ SRL,Sinsacate,Granos,Cosechadora - S7,Ag. Demo - S7 Automation,SmartFarm 2026,Completado,0.5,Completado,8.0,Completado,0.5,Q2,17762.0,https://agronomyanalyzer.deere.com/trials/4111/locations/17762/reports/ac41f0d0-e894-4623-b9b9-c73e85925cfd,26,9.0
 2025-12-22 12:34:25,324409,De Giorgio SA,Sinsacate,Granos,Cosechadora - S7,Ag. Demo - S7 Automation,SmartFarm 2026,Completado,2.0,Completado,6.0,Completado,1.0,Q2,18265.0,https://agronomyanalyzer.deere.com/trials/4111/locations/18265/reports/05477011-b93d-4885-a519-f370854b8f15,26,9.0
 2025-12-22 13:39:56,408834,DEFRANCISCO BUTELER MARCELO,Sinsacate,Granos,Grain Sensing,S7 - Grain Sensing,SmartFarm 2026,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
@@ -50,15 +50,15 @@
 ,410201,AGROPECUARIA LAS MARÍAS SA,Sinsacate,Granos,Sembradora JD,DB40,Sinsacate,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q4,,,27,0.0
 ,358686,ARGAN SA,Córdoba,Guiado Avanzado,Guiado Avanzado,Machine Sync,Córdoba,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
 ,566764,GGYDROSSIANOSS,Pilar,Ag. Demo - M4000,Pulve M4000,Ag. Demo - M4000 PWM vs Convencional,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
-,4106081,DON TOMASITO SRL,Pilar,Ag. Demo - S7 Automation,Cosechadora - S7,Ag. Demo - S7 Automation,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
+,4106081,DON TOMASITO SRL,Pilar,Ag. Demo - S7 Automation,Cosechadora - S7,Ag. Demo - S7 Automation,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,nan,nan,27,0.0
 ,464248,OLDANI LEWIS FERNANDO,Pilar,Ag. Demo - S7 Automation,Cosechadora - S7,Ag. Demo - S7 Automation,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
 ,491313,JULIAN PERESSINI,Sinsacate,Guiado Avanzado,Guiado Avanzado,AutoPath,Sinsacate,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
 ,2754901,LOS ALGARROBOS GRANDES SRL,Arroyito,Picadora,Picadora,Seguimiento calidad picado,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
 ,573387,EL PRADO SA,Arroyito,Autotrac,Picadora,Autotrac,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
 ,5937812,MEDITERRANEA FORRAJES SRL,Arroyito,HarvestLab,Picadora,HarvestLab,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
 ,5937812,MEDITERRANEA FORRAJES SRL,Arroyito,F8 - Automatización Velocidad,Picadora,F8 - Automatización Velocidad,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
-09/12/2026 13:17:01,6095015,La Pancha SRL,Arroyito,Autotrac,Autotrac,Autotrac,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,
-09/12/2026 13:21:17,359558,DOGLIANI ALEJANDRO JOSE,Arroyito,Guiado Avanzado,Guiado Avanzado,ATTA o Autopath contornos,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,
-09/12/2026 13:24:17,283803,EL CRICHO S.R.L,Arroyito,S700,Combine Advisor,Combine Advisor,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,
-09/12/2026 13:26:03,5768115,PANERO DANIEL,Arroyito,Guiado Avanzado,Guiado Avanzado,ATTA,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,
-09/12/2026 15:13:44,571844,PIVETTA ABEL GUSTAVO,Pilar,Guiado Avanzado,Guiado Avanzado,ATTA o Autopath Contornos,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,
+,6095015,La Pancha SRL,Arroyito,Autotrac,Autotrac,Autotrac,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
+,359558,DOGLIANI ALEJANDRO JOSE,Arroyito,Guiado Avanzado,Guiado Avanzado,ATTA o Autopath contornos,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
+,283803,EL CRICHO S.R.L,Arroyito,S700,Combine Advisor,Combine Advisor,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
+,5768115,PANERO DANIEL,Arroyito,Guiado Avanzado,Guiado Avanzado,ATTA,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
+,571844,PIVETTA ABEL GUSTAVO,Pilar,Guiado Avanzado,Guiado Avanzado,ATTA o Autopath Contornos,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
