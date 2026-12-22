@@ -38,7 +38,7 @@ FECHA Y HORA,ID CLIENTE,CLIENTE,SUCURSAL,CATEGORÍA DE EVALUACIÓN,Tipo de Proye
 2026-06-11 11:13:00,2754901,LOS ALGARROBOSGRANDES SRL,Arroyito,Ganadería,Rotoenfardadora,Rotoenfardadora,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
 2026-06-11 11:13:00,573387,EL PRADO SA,Arroyito,Ganadería,Picadora,HarvestLab 3000,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
 2026-06-11 11:13:00,324409,De Giorgio SA,Sinsacate,Granos,Cosechadora - S7,Ag. Demo - S7 Automation (trigo),Sinsacate,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,28,0.0
-2026-06-11 11:13:00,495864,Luis María Rodriguez,Sinsacate,Granos,Sembradora JD,ExactEmerge,Sinsacate,Completado,1.0,No Iniciado,0.0,No Iniciado,0.0,Q1,nan,nan,27,0.0
+2026-06-11 11:13:00,495864,Luis María Rodriguez,Sinsacate,Granos,Sembradora JD,ExactEmerge,Sinsacate,Completado,1.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,1.0
 2026-06-11 11:13:00,444715,MARINOZZI LUCAS MARTIN,Córdoba,Granos,Sembradora PLA,PLA STP,Córdoba,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
 2026-06-11 11:13:00,3487841,FONDOMONTE,Córdoba,Cultivos de Alto Valor,Pulve 440R,See & Spray,Córdoba,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
 2026-06-11 11:13:00,579120,TRANSPORTE EL AGUILA SA,Sinsacate,Granos,Pulve M4000,ExactApply,Sinsacate,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
@@ -58,7 +58,7 @@ FECHA Y HORA,ID CLIENTE,CLIENTE,SUCURSAL,CATEGORÍA DE EVALUACIÓN,Tipo de Proye
 ,283803,EL CRICHO S.R.L,Arroyito,Cosechadora S700,Cosechadora S700,Combine Advisor,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q2,,,27,0.0
 ,5768115,PANERO DANIEL,Arroyito,Guiado Avanzado,Guiado Avanzado,ATTA,Arroyito,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
 ,571844,PIVETTA ABEL GUSTAVO,Pilar,Guiado Avanzado,Guiado Avanzado,ATTA o Autopath Contornos,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
-,450932,SE Y CE SAS,Pilar,Guiado Avanzado,Guiado Avanzado,ATTA o AutoPath contornos,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q1,,,27,0.0
+,450932,SE Y CE SAS,Pilar,Guiado Avanzado,Guiado Avanzado,ATTA o AutoPath contornos,Pilar,Completado,1.0,Completado,5.0,Completado,1.0,Q1,nan,https://agronomyanalyzer.deere.com/trials/4526/locations/21501/reports/f943bd88-b4f6-4c26-8bf9-4b8781f5004a,27,0.0
 ,495505,MASSA JOSE MARIA,Pilar,Autotrac,Autotrac,Pasada Contorno + Limite Autonomía,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
 ,566049,CARREGGIO ELIO ALEJANDRO,Pilar,Pulve PLA,Pulve PLA,Compensación de Curvas,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
 ,567568,MIRETTI JORGE ALBERTO,Pilar,Autotrac,Autotrac,Autotrac - Pasada Contorno,Pilar,No Iniciado,0.0,No Iniciado,0.0,No Iniciado,0.0,Q3,,,27,0.0
