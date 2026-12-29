@@ -1,7 +1,8 @@
 {
   "organizaciones": {
     "443951": {
-      "nombre": "CROIX CORDOBA SA"
+      "nombre": "CROIX CORDOBA SA",
+      "sucursal": "CORDOBA"
     }
   },
   "maquinas": {}
