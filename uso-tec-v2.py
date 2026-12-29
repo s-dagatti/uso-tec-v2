@@ -191,13 +191,36 @@ def api_archivo(repo, path, token):
     }
 
 def leer_archivo(repo, path, token):
+    """Obtiene SHA y bytes reales, incluso si GitHub omite content (>1 MB)."""
     url, headers = api_archivo(repo, path, token)
-    respuesta = requests.get(url, headers=headers, timeout=30)
+    respuesta = requests.get(url, headers=headers, timeout=45)
     if respuesta.status_code == 404:
         return None, None
     respuesta.raise_for_status()
     info = respuesta.json()
-    return base64.b64decode(info["content"]), info["sha"]
+    if not isinstance(info, dict) or info.get("type") != "file" or not info.get("sha"):
+        raise RuntimeError(f"Respuesta inesperada de GitHub para {path}")
+    sha = info["sha"]
+    contenido = None
+    if info.get("encoding") == "base64" and info.get("content"):
+        contenido = base64.b64decode(info["content"])
+    else:
+        # Endpoint raw autenticado: soporta archivos grandes y repos privados.
+        raw_headers = dict(headers)
+        raw_headers["Accept"] = "application/vnd.github.raw+json"
+        raw = requests.get(url, headers=raw_headers, timeout=90)
+        raw.raise_for_status()
+        contenido = raw.content
+        if contenido.lstrip().startswith(b"{"):
+            try:
+                parsed = raw.json()
+                if isinstance(parsed, dict) and ("content" in parsed or "message" in parsed):
+                    raise RuntimeError("GitHub no devolvió el contenido raw del archivo")
+            except ValueError:
+                pass
+    if not contenido or not contenido.strip():
+        raise RuntimeError(f"GitHub devolvió contenido vacío para {path}. No se guardó nada.")
+    return contenido, sha
 
 def escribir_archivo(repo, path, token, contenido, mensaje, sha=None):
     url, headers = api_archivo(repo, path, token)
@@ -217,118 +240,201 @@ def cargar_reglas(repo, token):
     return {"organizaciones": reglas.get("organizaciones", {}), "maquinas": reglas.get("maquinas", {})}
 
 def aplicar_reglas(df, reglas):
+    """Sucursal y organización se definen por Org ID; nombre de máquina por serie."""
     resultado = df.copy()
     if COL_ORG_ID in resultado.columns:
         ids = resultado[COL_ORG_ID].map(clave_id)
         for org_id, cambios in reglas.get("organizaciones", {}).items():
+            mask = ids.eq(org_id)
             if COL_ORG in resultado.columns and cambios.get("nombre"):
-                resultado.loc[ids.eq(org_id), COL_ORG] = cambios["nombre"]
+                resultado.loc[mask, COL_ORG] = cambios["nombre"]
+            if COL_SUC in resultado.columns and cambios.get("sucursal"):
+                resultado.loc[mask, COL_SUC] = cambios["sucursal"]
     if COL_SERIE in resultado.columns:
         series = resultado[COL_SERIE].map(clave_id)
         for serie, cambios in reglas.get("maquinas", {}).items():
-            mask = series.eq(serie)
-            for campo, llave in ((COL_MAQ, "nombre"), (COL_SUC, "sucursal")):
-                if campo in resultado.columns and cambios.get(llave):
-                    resultado.loc[mask, campo] = cambios[llave]
+            if COL_MAQ in resultado.columns and cambios.get("nombre"):
+                resultado.loc[series.eq(serie), COL_MAQ] = cambios["nombre"]
     return resultado
 
 
+def fechas_licencia(serie):
+    """Interpreta fechas dd/mm/aaaa y variantes comunes sin asumir una fecha inválida."""
+    texto = serie.astype("string").str.strip()
+    texto = texto.mask(texto.str.lower().isin(["", "-", "---", "nan", "none", "nat"]))
+    return pd.to_datetime(texto, dayfirst=True, errors="coerce").dt.normalize()
+
+
+def preparar_revision_licencias(df):
+    """Solo filas del último período global según Fecha de terminación."""
+    if not all(c in df.columns for c in ["Fecha de terminación", "Fin Licencia", "Estado Licencia"]):
+        raise ValueError("Faltan Fecha de terminación, Fin Licencia o Estado Licencia en el CSV.")
+    fechas_periodo = pd.to_datetime(df["Fecha de terminación"], dayfirst=True, errors="coerce")
+    ultima = fechas_periodo.max()
+    if pd.isna(ultima):
+        raise ValueError("No hay una fecha de terminación válida para identificar el último período.")
+    # Fecha exacta, no todas las filas históricas de esa misma semana.
+    ultimo = df.loc[fechas_periodo.eq(ultima)].copy()
+    ultimo["_vencimiento"] = fechas_licencia(ultimo["Fin Licencia"])
+    hoy = pd.Timestamp.today().normalize()
+    ultimo["_esperado"] = np.where(ultimo["_vencimiento"].lt(hoy), "Vencida", "Vigente")
+    # No asignar estado a fechas de vencimiento no interpretables.
+    ultimo.loc[ultimo["_vencimiento"].isna(), "_esperado"] = "Sin fecha válida"
+    ultimo["_discrepancia"] = ultimo["_vencimiento"].notna() & (
+        ultimo["Estado Licencia"].fillna("").astype(str).str.strip().str.casefold()
+        != ultimo["_esperado"].str.casefold()
+    )
+    return ultimo, ultima, hoy
+
+
 def pestaña_correcciones():
-    st.subheader("🛠️ Corrección de datos históricos")
-    st.caption("Seleccioná por identificador. Los cambios se aplican a todos los registros correspondientes y a futuras cargas semanales.")
+    st.subheader("🛠️ Corrección y revisión de datos")
     if df_historico is None or df_historico.empty:
-        st.warning("No se pudo cargar la base histórica. No se permiten correcciones.")
-        return
-    if not all(c in df_historico.columns for c in (COL_ORG_ID, COL_SERIE, COL_ORG, COL_MAQ, COL_SUC)):
-        st.error("Faltan columnas obligatorias de identificadores o nombres en el CSV histórico.")
+        st.warning("No se pudo cargar la base histórica; no se permiten correcciones.")
         return
     if not all(x in globals() for x in ("gh_repo", "gh_path", "gh_token")):
-        st.error("Falta configurar el acceso de GitHub en secrets.")
+        st.error("Falta configurar GitHub en secrets.")
         return
 
+    modo = st.radio("Buscar por", ["Organization ID", "Número de serie", "Vencimiento de licencias"], horizontal=True)
     df = df_historico.copy()
-    df["_org_id"] = df[COL_ORG_ID].map(clave_id)
-    df["_serie"] = df[COL_SERIE].map(clave_id)
-    modo = st.radio("Buscar por", ["Número de serie", "Organization ID"], horizontal=True)
-    campo_id = "_serie" if modo == "Número de serie" else "_org_id"
-    opciones = sorted(x for x in df[campo_id].unique() if x)
-    if not opciones:
-        st.warning("No hay identificadores válidos para este tipo de búsqueda.")
-        return
-    elegido = st.selectbox("Identificador", opciones)
-    seleccion = df[df[campo_id].eq(elegido)].copy()
-    st.metric("Registros encontrados", len(seleccion))
-    cols_resumen = [COL_ORG_ID, COL_ORG, COL_SERIE, COL_MAQ, COL_SUC]
-    st.dataframe(seleccion[cols_resumen].drop_duplicates(), use_container_width=True, hide_index=True)
+    reglas_nuevas = None
+    corregido = df.copy()
+    columnas_comparar = []
+    vista = None
+    cambios = {}
 
-    # Los cambios son optativos; un campo sin activar nunca se sobrescribe.
-    cambios_org, cambios_maquinas = {}, {}
-    if modo == "Organization ID":
-        editar_org = st.checkbox("Unificar nombre de esta organización")
-        if editar_org:
-            nombre_org = st.text_input("Nombre oficial de organización", key="org_oficial")
-            if nombre_org.strip():
-                cambios_org[elegido] = {"nombre": nombre_org.strip()}
-        st.markdown("#### Máquinas de la organización")
-        series = sorted(x for x in seleccion["_serie"].unique() if x)
-        elegidas = st.multiselect("Máquinas a modificar (números de serie)", series)
+    if modo in ("Organization ID", "Número de serie"):
+        necesarios = [COL_ORG_ID, COL_SERIE, COL_ORG, COL_MAQ, COL_SUC]
+        if not all(c in df.columns for c in necesarios):
+            st.error("Faltan columnas de identificación en la base.")
+            return
+        df["_org_id"] = df[COL_ORG_ID].map(clave_id)
+        df["_serie"] = df[COL_SERIE].map(clave_id)
+        por_org = modo == "Organization ID"
+        campo = "_org_id" if por_org else "_serie"
+        opciones = sorted(x for x in df[campo].unique() if x)
+        if not opciones:
+            st.info("No hay identificadores válidos.")
+            return
+        elegido = st.selectbox("Organization ID" if por_org else "Número de serie", opciones)
+        seleccion = df.loc[df[campo].eq(elegido)]
+        st.metric("Registros históricos del identificador", len(seleccion))
+        st.dataframe(seleccion[necesarios].drop_duplicates(), use_container_width=True, hide_index=True)
+
+        if por_org:
+            st.caption("La sucursal corresponde a toda la organización: se aplica a todas sus máquinas y períodos.")
+            if st.checkbox("Unificar nombre de organización"):
+                nombre = st.text_input("Nombre oficial de organización").strip()
+                if nombre:
+                    cambios["nombre"] = nombre
+            if st.checkbox("Cambiar sucursal de toda la organización"):
+                sucursales = sorted(x for x in df[COL_SUC].dropna().astype(str).str.strip().unique() if x)
+                sucursal = st.selectbox("Sucursal oficial", ["Seleccionar..."] + sucursales)
+                if sucursal != "Seleccionar...":
+                    cambios["sucursal"] = sucursal
+            columnas_comparar = [COL_ORG, COL_SUC]
+        else:
+            st.caption("Por número de serie solo se modifica el nombre de la máquina.")
+            if st.checkbox("Unificar nombre de máquina"):
+                nombre = st.text_input("Nombre oficial de máquina").strip()
+                if nombre:
+                    cambios["nombre"] = nombre
+            columnas_comparar = [COL_MAQ]
+
+        if not cambios:
+            st.info("Seleccioná qué campo modificar e ingresá un valor.")
+            return
+        try:
+            reglas_nuevas = json.loads(json.dumps(cargar_reglas(gh_repo, gh_token)))
+        except Exception as e:
+            st.error(f"No se pudieron leer las reglas oficiales: {e}")
+            return
+        tipo = "organizaciones" if por_org else "maquinas"
+        reglas_nuevas.setdefault(tipo, {}).setdefault(elegido, {}).update(cambios)
+        corregido = aplicar_reglas(df_historico, reglas_nuevas)
     else:
-        elegidas = [elegido]
-        st.info("La corrección del nombre de organización se hace por Organization ID para evitar modificar otras organizaciones asociadas a la máquina.")
+        try:
+            ultimo, fecha_ultima, hoy = preparar_revision_licencias(df_historico)
+        except Exception as e:
+            st.error(str(e))
+            return
+        st.info(f"Último período analizado: {fecha_ultima:%d/%m/%Y}. Estado esperado calculado al {hoy:%d/%m/%Y}.")
+        validas = ultimo.loc[ultimo["_vencimiento"].notna()].copy()
+        if validas.empty:
+            st.warning("No hay fechas de vencimiento válidas en el último período.")
+            return
+        minimo, maximo = validas["_vencimiento"].min().date(), validas["_vencimiento"].max().date()
+        rango = st.date_input("Filtrar por fecha de vencimiento (desde / hasta)", value=(minimo, maximo),
+                              min_value=minimo, max_value=maximo, format="DD/MM/YYYY")
+        if not isinstance(rango, (tuple, list)) or len(rango) != 2:
+            st.info("Elegí ambas fechas del rango.")
+            return
+        desde, hasta = rango
+        if desde > hasta:
+            st.warning("El inicio debe ser anterior al fin.")
+            return
+        filtrado = validas.loc[validas["_vencimiento"].dt.date.between(desde, hasta)].copy()
+        solo_diferencias = st.checkbox("Mostrar solo estados inconsistentes", value=True)
+        if solo_diferencias:
+            filtrado = filtrado.loc[filtrado["_discrepancia"]]
+        st.metric("Registros en el filtro", len(filtrado))
+        st.metric("Estados inconsistentes en el filtro", int(filtrado["_discrepancia"].sum()))
+        if filtrado.empty:
+            st.info("No hay registros para revisar con esos filtros.")
+            return
+        cols_vista = [c for c in [COL_ORG_ID, COL_ORG, COL_SERIE, COL_MAQ, "Licencia", "Fin Licencia", "Estado Licencia"] if c in filtrado.columns]
+        tabla = filtrado[cols_vista].copy()
+        tabla["Estado esperado"] = filtrado["_esperado"]
+        tabla["¿Inconsistente?"] = filtrado["_discrepancia"].map({True: "Sí", False: "No"})
+        st.dataframe(tabla, use_container_width=True, hide_index=True)
+        st.caption("Se corrigen únicamente los registros inconsistentes del último período dentro del filtro, no los períodos anteriores.")
+        corregibles = filtrado.loc[filtrado["_discrepancia"]]
+        if corregibles.empty:
+            st.info("No hay estados que corregir en la selección.")
+            return
+        if not st.checkbox("Corregir los estados inconsistentes mostrados"):
+            return
+        corregido.loc[corregibles.index, "Estado Licencia"] = corregibles["_esperado"]
+        columnas_comparar = ["Estado Licencia"]
 
-    if elegidas:
-        cambiar_nombre = st.checkbox("Cambiar nombre de máquina", key="cambiar_maq")
-        nuevo_nombre = st.text_input("Nombre oficial de máquina", key="nombre_maq") if cambiar_nombre else ""
-        cambiar_sucursal = st.checkbox("Cambiar sucursal", key="cambiar_suc")
-        sucursales = sorted(x for x in df[COL_SUC].dropna().astype(str).str.strip().unique() if x)
-        sucursal = st.selectbox("Sucursal oficial", ["Elegir sucursal..."] + sucursales, key="suc_oficial") if cambiar_sucursal else ""
-        for serie in elegidas:
-            cambios = {}
-            if cambiar_nombre and nuevo_nombre.strip():
-                cambios["nombre"] = nuevo_nombre.strip()
-            if cambiar_sucursal and sucursal != "Elegir sucursal...":
-                cambios["sucursal"] = sucursal
-            if cambios:
-                cambios_maquinas[serie] = cambios
-
-    if not cambios_org and not cambios_maquinas:
-        st.info("Activá un campo e ingresá su nuevo valor para preparar una corrección.")
+    afectados = (df_historico[columnas_comparar].fillna("").astype(str)
+                 != corregido[columnas_comparar].fillna("").astype(str)).any(axis=1)
+    st.metric("Filas que se modificarán", int(afectados.sum()))
+    if not afectados.any():
+        st.info("Los valores ya coinciden con los propuestos; no hay cambios para guardar.")
         return
-    reglas_nuevas = cargar_reglas(gh_repo, gh_token)
-    reglas_nuevas = json.loads(json.dumps(reglas_nuevas))
-    for id_org, cambios in cambios_org.items():
-        reglas_nuevas["organizaciones"].setdefault(id_org, {}).update(cambios)
-    for serie, cambios in cambios_maquinas.items():
-        reglas_nuevas["maquinas"].setdefault(serie, {}).update(cambios)
-    corregido = aplicar_reglas(df_historico, reglas_nuevas)
-    columnas = [COL_ORG, COL_MAQ, COL_SUC]
-    afectados = (df_historico[columnas].fillna("").astype(str) != corregido[columnas].fillna("").astype(str)).any(axis=1)
-    st.metric("Filas que cambiarán", int(afectados.sum()))
-    if afectados.any():
-        antes = df_historico.loc[afectados, cols_resumen].copy().add_prefix("Antes: ")
-        despues = corregido.loc[afectados, columnas].copy().add_prefix("Después: ")
-        st.dataframe(pd.concat([antes, despues], axis=1).head(100), use_container_width=True, hide_index=True)
-        st.caption("Vista previa de las primeras 100 filas modificadas.")
-    confirmar = st.checkbox("Confirmo que revisé los cambios y quiero guardarlos en GitHub")
-    if st.button("💾 Aplicar correcciones históricas", type="primary", disabled=not confirmar):
+    antes = df_historico.loc[afectados, columnas_comparar].add_prefix("Antes: ")
+    despues = corregido.loc[afectados, columnas_comparar].add_prefix("Después: ")
+    st.dataframe(pd.concat([antes, despues], axis=1).head(100), use_container_width=True, hide_index=True)
+    st.caption("Vista previa de las primeras 100 filas modificadas.")
+    confirmar = st.checkbox("Confirmo que revisé la vista previa y deseo guardar en GitHub")
+    if st.button("💾 Aplicar correcciones", type="primary", disabled=not confirmar):
         try:
             with st.spinner("Verificando versión y guardando respaldo..."):
                 original, sha_actual = leer_archivo(gh_repo, gh_path, gh_token)
                 if original is None:
-                    raise RuntimeError("No existe el archivo consolidado en GitHub.")
-                # Evitar sobrescribir cambios realizados por otra sesión.
-                if pd.read_csv(io.BytesIO(original)).fillna("").astype(str).to_csv(index=False) != df_historico.fillna("").astype(str).to_csv(index=False):
-                    raise RuntimeError("La base cambió desde que abriste la página. Actualizá la aplicación y volvé a revisar.")
-                _, sha_reglas = leer_archivo(gh_repo, RUTA_REGLAS, gh_token)
+                    raise RuntimeError("No existe el CSV consolidado en GitHub.")
+                if not pd.read_csv(io.BytesIO(original)).equals(df_historico):
+                    raise RuntimeError("La base cambió desde que abriste la página. Actualizá la aplicación y revisá nuevamente.")
+                sha_reglas = None
+                if reglas_nuevas is not None:
+                    reglas_actuales, sha_reglas = leer_archivo(gh_repo, RUTA_REGLAS, gh_token)
+                    if reglas_actuales is not None and json.loads(reglas_actuales.decode("utf-8")) != cargar_reglas(gh_repo, gh_token):
+                        raise RuntimeError("Las reglas cambiaron. Actualizá la página antes de continuar.")
                 respaldo = "respaldos/consolidado_" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S_%f") + ".csv"
                 escribir_archivo(gh_repo, respaldo, gh_token, original, "Respaldo previo a corrección histórica")
-                escribir_archivo(gh_repo, gh_path, gh_token, corregido.to_csv(index=False).encode("utf-8"), "Corrección histórica de identificadores", sha_actual)
-                escribir_archivo(gh_repo, RUTA_REGLAS, gh_token, json.dumps(reglas_nuevas, ensure_ascii=False, indent=2).encode("utf-8"), "Actualizar nombres oficiales", sha_reglas)
+                if reglas_nuevas is not None:
+                    escribir_archivo(gh_repo, RUTA_REGLAS, gh_token,
+                                    json.dumps(reglas_nuevas, ensure_ascii=False, indent=2).encode("utf-8"),
+                                    "Actualizar reglas de organización y máquina", sha_reglas)
+                escribir_archivo(gh_repo, gh_path, gh_token, corregido.to_csv(index=False).encode("utf-8"),
+                                "Corrección histórica controlada", sha_actual)
                 st.cache_data.clear()
-            st.success("✅ Histórico corregido y reglas guardadas. Respaldo: " + respaldo)
+            st.success("✅ Cambios guardados. Respaldo: " + respaldo)
             st.rerun()
         except Exception as e:
-            st.error(f"No se completó la operación: {e}. Revisá en GitHub si alguno de los archivos se actualizó antes de reintentar.")
+            st.error(f"No se completó la operación: {e}. Revisá los commits de GitHub antes de reintentar.")
 
 tab_semanal, tab_correccion = st.tabs(["📥 Actualización semanal", "🛠️ Corrección de datos históricos"])
 with tab_semanal:
