@@ -1,7 +1,10 @@
 {
   "maquinas": {
     "1J0S760BLS0160147": {
-      "nombre_maquina": "S7 600"
+      "nombre_maquina": "S7 600",
+      "org_id": "440733",
+      "organizacion": "ROSTIROLLA HECTOR RAUL",
+      "sucursal": "SINSACATE"
     }
   }
 }
