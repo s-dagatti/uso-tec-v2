@@ -1,4 +1,5 @@
 import base64
+import datetime
 import io
 import re
 import uuid
@@ -133,24 +134,57 @@ def exigir_columnas(df, requeridas, nombre):
 
 
 def fecha_mixta(serie):
+    """Interpreta fechas Excel, dd/mm/aaaa y meses abreviados en español.
 
-    try:
+    Devuelve datetime64[ns] sin cambiar el esquema del CSV consolidado.
+    Los valores realmente vacíos o inválidos permanecen como NaT.
+    """
+    meses = {
+        "ene": "01", "enero": "01", "jan": "01", "january": "01",
+        "feb": "02", "febrero": "02", "february": "02",
+        "mar": "03", "marzo": "03", "march": "03",
+        "abr": "04", "abril": "04", "apr": "04", "april": "04",
+        "may": "05", "mayo": "05",
+        "jun": "06", "junio": "06", "june": "06",
+        "jul": "07", "julio": "07", "july": "07",
+        "ago": "08", "agosto": "08", "aug": "08", "august": "08",
+        "sep": "09", "sept": "09", "septiembre": "09", "set": "09",
+        "setiembre": "09", "september": "09",
+        "oct": "10", "octubre": "10", "october": "10",
+        "nov": "11", "noviembre": "11", "november": "11",
+        "dic": "12", "diciembre": "12", "dec": "12", "december": "12",
+    }
 
-        return pd.to_datetime(
-            serie,
-            format="mixed",
-            dayfirst=True,
-            errors="coerce"
-        )
+    def convertir(valor):
+        if pd.isna(valor):
+            return pd.NaT
+        if isinstance(valor, (pd.Timestamp, datetime.datetime, datetime.date)):
+            return pd.Timestamp(valor)
+        if isinstance(valor, (int, float, np.integer, np.floating)):
+            # Excel puede entregar fechas como números de serie.
+            if 1 <= float(valor) <= 2958465:
+                return pd.to_datetime(valor, unit="D", origin="1899-12-30", errors="coerce")
+            return pd.NaT
+        texto = str(valor).strip()
+        if not texto or texto.lower() in {"---", "-", "nan", "nat", "none", "#n/a", "#value!"}:
+            return pd.NaT
+        # Ej.: 8 nov 2027, 1 sept 2027, 24 dic. 2026.
+        m = re.fullmatch(r"(\d{1,2})\s+([a-záéíóúñ]+)\.?\s+(\d{4})", texto, flags=re.IGNORECASE)
+        if m:
+            import unicodedata
+            mes = ''.join(c for c in unicodedata.normalize('NFD', m.group(2).lower()) if unicodedata.category(c) != 'Mn')
+            numero = meses.get(mes)
+            if numero is None:
+                return pd.NaT
+            return pd.to_datetime(f"{int(m.group(1)):02d}/{numero}/{m.group(3)}", format="%d/%m/%Y", errors="coerce")
+        # Evita interpretación ambigua de dd/mm/aaaa.
+        if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", texto):
+            return pd.to_datetime(texto, format="%d/%m/%Y", errors="coerce")
+        if re.fullmatch(r"\d{4}-\d{1,2}-\d{1,2}(?:[ T].*)?", texto):
+            return pd.to_datetime(texto, errors="coerce")
+        return pd.to_datetime(texto, dayfirst=True, errors="coerce")
 
-    except TypeError:
-
-        return pd.to_datetime(
-            serie,
-            dayfirst=True,
-            errors="coerce"
-        )
-
+    return pd.to_datetime(serie.map(convertir), errors="coerce")
 
 def cargar_config_github():
 
